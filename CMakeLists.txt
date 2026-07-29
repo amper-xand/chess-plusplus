@@ -50,6 +50,7 @@ enable_testing()
 
 add_executable(test_core
     src/core/tests/tests.cpp
+    src/core/tests/dottest.cpp
 
     ${CHESSY_CORE_FILES}
 )
@@ -63,8 +64,8 @@ target_link_libraries(
 add_custom_target(copy_tests_cases
     COMMENT "Updating cases..."
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            ${CMAKE_SOURCE_DIR}/src/core/tests/cases.toml
-            $<TARGET_FILE_DIR:test_core>/cases.toml
+            ${CMAKE_SOURCE_DIR}/src/core/tests/cases.test
+            $<TARGET_FILE_DIR:test_core>/cases.test
 )
 
 add_dependencies(test_core copy_tests_cases)

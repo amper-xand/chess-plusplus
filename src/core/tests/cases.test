@@ -1,0 +1,301 @@
+CASE "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR" ;;  Initial position
+    :: CORRUPTION_TEST depth= 10
+    :: EXPECT_COUNT_TEST pawn= 16 knight= 4
+
+
+;; ==================================================================================================== 
+;; Pawn generation tests
+;; ==================================================================================================== 
+
+CASE "8/8/8/3pP3/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST pawn= 1
+
+CASE "8/2p5/8/8/8/8/2P5/8 w"
+    :: EXPECT_COUNT_TEST pawn= 2
+
+CASE "8/8/3p4/2pPp3/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST pawn= 0
+
+CASE "8/8/8/3P4/3p4/8/8/8 w"
+    :: EXPECT_COUNT_TEST pawn= 1
+
+CASE "8/8/8/8/2P1P1P1/8/2P1P1P1/8 w"
+    :: EXPECT_COUNT_TEST pawn= 6
+
+CASE "8/8/8/2p1p1p1/2P1P1P1/8/8/8 w"
+    :: EXPECT_COUNT_TEST            ;; No moves
+
+CASE "8/8/8/3P4/3P4/3P4/3P4/8 w"
+    :: EXPECT_COUNT_TEST pawn= 1
+
+CASE "8/8/8/8/8/8/PPPPPPPP/8 w"
+    :: EXPECT_COUNT_TEST pawn= 16
+
+CASE "8/2p1p1p1/8/8/8/8/2P1P1P1/8 w"
+    :: EXPECT_COUNT_TEST pawn= 6
+
+
+;; ==================================================================================================== 
+;; Knight generation tests
+;; ==================================================================================================== 
+
+CASE "8/8/8/8/8/8/8/N7 w"
+    :: EXPECT_COUNT_TEST knight= 2
+
+CASE "8/8/8/8/8/8/8/NN6 w"
+    :: EXPECT_COUNT_TEST knight= 5
+
+CASE "8/8/8/3N4/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST knight= 8
+
+CASE "8/8/3n4/8/3N4/8/8/8 w"
+    :: EXPECT_COUNT_TEST knight= 8
+
+
+;; ==================================================================================================== 
+;; Rook generation tests
+;; ==================================================================================================== 
+
+CASE "8/8/8/8/8/8/8/R7 w"
+    :: EXPECT_COUNT_TEST rook= 14
+
+CASE "8/8/8/8/8/8/8/RR6 w"
+    :: EXPECT_COUNT_TEST rook= 20
+
+CASE "8/8/8/3R4/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 14
+
+CASE "8/8/3r4/8/3R4/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 12
+
+CASE "8/8/8/8/8/8/p7/R7 w"
+    :: EXPECT_COUNT_TEST rook= 8
+
+CASE "8/8/8/8/8/8/7p/7R w"
+    :: EXPECT_COUNT_TEST rook= 8
+
+CASE "R7/p7/8/8/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 8
+
+CASE "7R/7p/8/8/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 8
+
+CASE "8/8/8/8/8/8/8/Rp6 w"
+    :: EXPECT_COUNT_TEST rook= 8
+
+CASE "8/8/8/8/8/8/8/6pR w"
+    :: EXPECT_COUNT_TEST rook= 8
+
+CASE "Rp6/8/8/8/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 8
+
+CASE "6pR/8/8/8/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 8
+
+CASE "8/8/8/8/8/8/8/Rp1p4 w"
+    :: EXPECT_COUNT_TEST rook= 8
+
+CASE "8/8/8/8/8/8/8/1pR5 w"
+    :: EXPECT_COUNT_TEST rook= 13
+
+CASE "8/8/8/8/8/8/8/2R1p3 w"
+    :: EXPECT_COUNT_TEST rook= 11
+
+CASE "8/8/3p4/2pRp3/3p4/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 4
+
+CASE "8/8/3p4/2pRp3/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 7
+
+CASE "8/8/3p4/2pR4/3p4/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 7
+
+CASE "8/8/3p4/3Rp3/3p4/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 6
+
+CASE "8/8/8/2pRp3/3p4/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 6
+
+CASE "8/8/8/8/2R5/8/8/8 w"
+    :: EXPECT_COUNT_TEST rook= 14
+
+
+;; ==================================================================================================== 
+;; Bishop generation tests
+;; ==================================================================================================== 
+
+CASE "8/8/8/8/8/8/8/B7 w"
+    :: EXPECT_COUNT_TEST bishop= 7
+
+CASE "8/8/8/8/8/8/8/7B w"
+    :: EXPECT_COUNT_TEST bishop= 7
+
+CASE "B7/8/8/8/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST bishop= 7
+
+CASE "7B/8/8/8/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST bishop= 7
+
+CASE "8/8/8/8/8/8/1p6/B7 w"
+    :: EXPECT_COUNT_TEST bishop= 1
+
+CASE "8/8/8/8/8/8/6p1/7B w"
+    :: EXPECT_COUNT_TEST bishop= 1
+
+CASE "B7/1p6/8/8/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST bishop= 1
+
+CASE "7B/6p1/8/8/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST bishop= 1
+
+CASE "8/8/2p1p3/3B4/2p1p3/8/8/8 w"
+    :: EXPECT_COUNT_TEST bishop= 4
+
+CASE "8/8/4p3/3B4/2p1p3/8/8/8 w"
+    :: EXPECT_COUNT_TEST bishop= 6
+
+CASE "8/8/2p1p3/3B4/4p3/8/8/8 w"
+    :: EXPECT_COUNT_TEST bishop= 6
+
+CASE "8/8/2p1p3/3B4/2p5/8/8/8 w"
+    :: EXPECT_COUNT_TEST bishop= 7
+
+CASE "8/8/2p5/3B4/2p1p3/8/8/8 w"
+    :: EXPECT_COUNT_TEST bishop= 6
+
+;; ==================================================================================================== 
+;; King generation tests
+;; ==================================================================================================== 
+
+CASE "8/8/8/8/2rK4/8/8/8 w"
+    :: EXPECT_COUNT_TEST king= 5
+
+CASE "8/8/8/3r4/3K4/8/8/8 w "
+    :: EXPECT_COUNT_TEST king= 5
+
+CASE "8/8/8/8/2Kr4/8/8/8 w"
+    :: EXPECT_COUNT_TEST king= 5
+
+CASE "8/8/8/3K4/3r4/8/8/8 w "
+    :: EXPECT_COUNT_TEST king= 5
+
+CASE "8/8/2b5/3K4/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST king= 7
+
+CASE "8/8/4b3/3K4/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST king= 7
+
+CASE "8/8/3K4/4b3/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST king= 7
+
+CASE "8/8/3K4/2b5/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST king= 7
+
+CASE "8/8/8/8/3K4/8/8/8 w"
+    :: EXPECT_COUNT_TEST king= 8
+
+CASE "8/8/8/8/8/8/8/7K w"
+    :: EXPECT_COUNT_TEST king= 3
+
+CASE "8/8/8/8/8/8/8/K7 w"
+    :: EXPECT_COUNT_TEST king= 3
+
+CASE "K7/8/8/8/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST king= 3
+
+CASE "7K/8/8/8/8/8/8/8 w"
+    :: EXPECT_COUNT_TEST king= 3
+
+CASE "2rrr3/8/8/8/8/3K4/8/8 w "
+    :: EXPECT_COUNT_TEST king= 0
+
+
+;; ==================================================================================================== 
+;; Rook pins generation tests
+;; ==================================================================================================== 
+
+CASE "3r4/8/3n4/3R4/8/3K4/8/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST rook= 9 king= 6
+
+CASE "3r4/8/8/3R4/8/3K4/8/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST rook= 4 king= 8
+
+CASE "3b4/8/8/8/8/8/3R4/3K4 w - - 0 1"
+    :: EXPECT_COUNT_TEST rook= 13 king= 4
+
+CASE "8/8/8/8/r5RK/8/8/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST rook= 6 king= 4
+
+CASE "8/b7/8/8/8/4R3/5K2/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST rook= 0 king= 7
+
+
+;; ==================================================================================================== 
+;; Bishop pins generation tests
+;; ==================================================================================================== 
+
+CASE "8/b7/8/8/8/8/5B2/6K1 w - - 0 1"
+    :: EXPECT_COUNT_TEST bishop= 5 king= 4
+
+
+;; ==================================================================================================== 
+;; Queen pins generation tests
+;; ==================================================================================================== 
+
+CASE "8/b7/8/8/8/6r1/5Q2/6K1 w - - 0 1"
+    :: EXPECT_COUNT_TEST queen= 0 king= 3
+
+CASE "6r1/b7/8/8/8/8/6Q1/6K1 w - - 0 1"
+    :: EXPECT_COUNT_TEST queen= 0 king= 3
+
+
+;; ==================================================================================================== 
+;; Pawn pins generation tests
+;; ==================================================================================================== 
+
+CASE "8/8/8/1b6/2P5/3K4/8/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 1 king= 7
+
+CASE "8/8/8/1b1r4/2P5/3K4/8/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 0 king= 5
+
+CASE "8/8/b7/8/2P5/3K4/8/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 0 king= 7
+
+CASE "8/8/8/8/8/1b1K4/2P5/1b6 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 0 king= 6
+
+CASE "8/8/8/1b6/2P5/8/8/5K2 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 1 king= 5
+
+CASE "8/8/b7/8/2P5/8/8/5K2 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 0 king= 5
+
+CASE "8/8/8/5b2/4P3/3K4/8/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 1 king= 7
+
+CASE "8/8/8/3r1b2/4P3/3K4/8/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 0 king= 5
+
+CASE "8/8/6b1/8/4P3/3K4/8/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 0 king= 7
+
+CASE "8/8/8/8/8/3K1b2/4P3/5b2 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 0 king= 6
+
+CASE "8/8/8/6b1/5P2/8/8/2K5 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 1 king= 5
+
+CASE "8/8/7b/8/5P2/8/8/2K5 w - - 0 1"
+    :: EXPECT_COUNT_TEST pawn= 0 king= 5
+
+
+;; ==================================================================================================== 
+;; Knight pins generation tests
+;; ==================================================================================================== 
+
+CASE "b7/8/2N5/8/4K3/8/8/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST knight= 0 king= 8
+
+CASE "8/8/8/8/r1N1K3/8/8/8 w - - 0 1"
+    :: EXPECT_COUNT_TEST knight= 0 king= 8

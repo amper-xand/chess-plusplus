@@ -1,143 +1,136 @@
+#include <algorithm>
 #include <core/generation.hpp>
-#include <core/notation.hpp>
+
+#include "dottest.hpp"
+#include "gtest/gtest.h"
+// #include <core/notation.hpp>
+
 #include <core/types.hpp>
+#include <string>
+#include <variant>
 
 #include <gtest/gtest.h>
 #define TOML_EXCEPTIONS 0
 #include <toml++/toml.hpp>
 
-#include <algorithm>
 #include <filesystem>
-#include <format>
-#include <print>
-#include <string>
-#include <vector>
 
 namespace core::test {
 
-struct MoveCounts {
-    union {
-        uint16_t pieces[6];
-        struct {
-            uint16_t pawns, knights, bishops, rooks, queens, kings;
-        };
-    };
-};
+std::string test_file_path;
 
-struct PositionTestCase {
-    std::string fen;
-    MoveCounts moves;
-};
+class GenerationTest : public ::testing::Test {
+   protected:
+    bool execute_corruption_test(const Board& board, int depth) {
+        if (depth == 0) return true;  // Success
 
-std::vector<PositionTestCase> MoveGenerationTestCases;
+        Board copy = board;
+        auto moves = generation::generate_moves(copy);
 
-class MoveGenerationTest : public ::testing::TestWithParam<PositionTestCase> {};
+        for (const Move& m : moves) {
+            auto s = copy.play(m);
+            copy.unplay(m, s);
 
-TEST_P(MoveGenerationTest, MatchesExpectedMoveCounts) {
-    const auto& test_case = GetParam();
-
-    auto board = notation::FEN::parse_string(test_case.fen);
-    auto moves = generation::generate_moves(board);
-
-    for (Piece piece : Piece::All) {
-        int produced_count = std::ranges::count_if(
-            moves, [&](Move move) { return move.moved == piece; });
-
-        std::string piece_name = notation::piece_toname(piece);
-
-        EXPECT_EQ(produced_count, test_case.moves.pieces[piece])
-            << std::format("FEN: {}\n", test_case.fen)
-            << std::format("Expected {} moves: {}, got: {}", piece_name,
-                   test_case.moves.pieces[piece], produced_count);
-    }
-}
-
-INSTANTIATE_TEST_SUITE_P(AllPositions, MoveGenerationTest,
-    ::testing::ValuesIn(MoveGenerationTestCases));
-
-constexpr int kDepth = 3;
-
-void test_reversible_move_sequence(Board& board, int depth) {
-    if (depth == 0) return;
-
-    const Board original = board;
-
-    auto moves = generation::generate_moves(board);
-
-    for (const Move& m : moves) {
-        auto s = board.play(m);
-        board.unplay(m, s);
-
-        ASSERT_EQ(board, original) << std::format(
-            "Board mismatch after unmaking move at depth {}\n", depth
-            // TODO: "Move: {}\nFEN: {}\n",
-            // TODO: , move.to_string(), Board::to_fen_repr(original)
-        );
-    }
-
-    // if the position can be reversed properly
-    // check its branches
-
-    for (const Move& m : moves) {
-        auto s = board.play(m);
-        test_reversible_move_sequence(board, depth - 1);
-        board.unplay(m, s);
-    }
-}
-
-TEST(FENMoveUnmoveTest, PlaysAndUnplaysWithoutCorruption) {
-    std::string fen =
-        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-    Board board = notation::FEN::parse_string(fen);
-
-    EXPECT_NO_FATAL_FAILURE({ test_reversible_move_sequence(board, kDepth); });
-}
-
-void parse_test_cases_from_file(std::string cases_file) {
-    toml::parse_result result = toml::parse_file(cases_file);
-
-    std::println("INFO:: Parsing file {}", cases_file);
-
-    if (!result) {
-        std::println(stderr, "ERROR:: Could not parse file {}, {}", cases_file,
-            result.error().description());
-    }
-
-    toml::table tbl = std::move(result.table());
-
-    for (const auto& [category, cases] : *tbl["generationcount"].as_table()) {
-        for (const auto& item : *cases.as_array()) {
-            const auto& tcase = *item.as_table();
-
-            core::test::MoveCounts move_count{
-                .pawns = tcase["pawns"].value_or<uint16_t>(0),
-                .knights = tcase["knights"].value_or<uint16_t>(0),
-                .bishops = tcase["bishops"].value_or<uint16_t>(0),
-                .rooks = tcase["rooks"].value_or<uint16_t>(0),
-                .queens = tcase["queens"].value_or<uint16_t>(0),
-                .kings = tcase["kings"].value_or<uint16_t>(0),
-            };
-
-            auto fen = tcase["fen"].value<std::string>();
-
-            if (!fen) {
-                std::println(stderr,
-                    "ERROR:: Could not parse test case, FEN is missing");
-                continue;
+            if (board != copy) {
+                ADD_FAILURE() << std::format(
+                    "Board mismatch after unmaking move at depth {}\n", depth);
+                return false;  // Stop recursion
             }
+        }
 
-            core::test::MoveGenerationTestCases.emplace_back(
-                fen.value(), move_count);
+        for (const Move& m : moves) {
+            auto s = copy.play(m);
+            if (!execute_corruption_test(copy, depth - 1)) {
+                return false;  // Propagate failure up
+            }
+            copy.unplay(m, s);
+        }
+
+        return true;
+    }
+
+    void execute_expect_count_test(
+        const dottest::ExpectCountTest& instruction, const Board& board) {
+        auto moves = generation::generate_moves(board);
+
+        for (Piece piece : Piece::All) {
+            int produced_count = std::ranges::count_if(
+                moves, [&](Move move) { return move.moved == piece; });
+
+            std::string piece_name = notation::piece_toname(piece);
+            int expected_count = instruction.pieces[piece];
+
+            EXPECT_EQ(produced_count, expected_count)
+                // TODO: << std::format("FEN: {}\n",
+                // notation::FEN::to_string(board))
+                << std::format("Expected {} moves: {}, got: {}", piece_name,
+                       expected_count, produced_count);
+        }
+    }
+
+   public:
+    static core::test::dottest::TestFile test_file;
+};
+
+class GenerationTestWithParam : public GenerationTest,
+                                public ::testing::WithParamInterface<size_t> {};
+
+// Runs all the instructions of a given test case
+TEST_P(GenerationTestWithParam, ExecuteAllInstructions) {
+    const dottest::TestCase& test_case = test_file.cases[GetParam()];
+
+    // verify we have instructions
+    EXPECT_FALSE(test_case.instructions.empty())
+        << "Test case " << GetParam() << " has no instructions";
+
+    for (const dottest::TestInstruction& instruction : test_case.instructions) {
+        if (std::holds_alternative<dottest::CorruptionTest>(instruction)) {
+            const auto& corruption_test =
+                std::get<dottest::CorruptionTest>(instruction);
+
+            EXPECT_NO_FATAL_FAILURE({
+                execute_corruption_test(
+                    test_case.position, corruption_test.depth);
+            });
+
+        } else if (std::holds_alternative<dottest::ExpectCountTest>(
+                       instruction)) {
+            const auto& expect_count_test =
+                std::get<dottest::ExpectCountTest>(instruction);
+
+            EXPECT_NO_FATAL_FAILURE({
+                execute_expect_count_test(
+                    expect_count_test, test_case.position);
+            });
+        } else if (std::holds_alternative<dottest::ExpectMoveTest>(
+                       instruction)) {
+        } else if (std::holds_alternative<dottest::SequenceTest>(instruction)) {
         }
     }
 }
 
+// Instantiate the tests with all cases
+INSTANTIATE_TEST_SUITE_P(AllCases, GenerationTestWithParam,
+
+    // generate consecutive indices
+    ::testing::Range<size_t>(
+        0, []() { return GenerationTest::test_file.cases.size(); }()),
+
+    [](const ::testing::TestParamInfo<size_t>& info) {
+        return "Case_" + std::to_string(info.param);
+    });
+
 }  // namespace core::test
 
+core::test::dottest::TestFile core::test::GenerationTest::test_file;
+
 int main(int argc, char** argv) {
-    core::test::parse_test_cases_from_file(
-        (std::filesystem::canonical(argv[0]).parent_path() / "cases.toml")
-            .string());
+    core::test::test_file_path =
+        (std::filesystem::canonical(argv[0]).parent_path() / "cases.test")
+            .string();
+
+    core::test::GenerationTest::test_file =
+        core::test::dottest::read_test_file(core::test::test_file_path);
 
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
