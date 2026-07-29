@@ -96,6 +96,20 @@ std::string core::notation::piece_toname(Piece piece) {
         "ERROR:: Could not map core::Piece {} into name", (piece_t)piece));
 }
 
+core::Piece core::notation::name_topiece(std::string_view name) {
+    if (name == "pawn") return Piece::PAWNS;
+    if (name == "knight") return Piece::KNIGHTS;
+    if (name == "bishop") return Piece::BISHOPS;
+    if (name == "rook") return Piece::ROOKS;
+    if (name == "queen") return Piece::QUEENS;
+    if (name == "king") return Piece::KINGS;
+
+    if (name == "none") return Piece::NONE;
+
+    throw notation::invalid_token(
+        std::format("ERROR:: Could not map name '{}' into core::Piece", name));
+}
+
 const std::string core::notation::draw_board_ascii(const Board& board) {
     using namespace std::placeholders;
 

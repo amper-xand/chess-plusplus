@@ -21,6 +21,7 @@ std::string square_tostr(square square) noexcept(false);
 std::tuple<Piece, Color> cto_piece(char c) noexcept(false);
 char piece_toc(Piece piece, Color color) noexcept(false);
 std::string piece_toname(Piece piece) noexcept(false);
+Piece name_topiece(std::string_view name);
 
 const std::string draw_board_ascii(const Board& board) noexcept(false);
 
