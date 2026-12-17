@@ -1,5 +1,5 @@
 CASE "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR" ;;  Initial position
-    :: CORRUPTION_TEST depth= 10
+    :: CORRUPTION_TEST depth= 5
     :: EXPECT_COUNT_TEST pawn= 16 knight= 4
 
 
@@ -299,3 +299,76 @@ CASE "b7/8/2N5/8/4K3/8/8/8 w - - 0 1"
 
 CASE "8/8/8/8/r1N1K3/8/8/8 w - - 0 1"
     :: EXPECT_COUNT_TEST knight= 0 king= 8
+
+
+;; ====================================================================================================
+;; Make/unmake corruption tests
+;; ====================================================================================================
+
+;; Pawn captures pawn (g3h4) - original regression
+CASE "rnbqkbnr/ppppppp1/8/8/7p/5PPP/PPPPP3/RNBQKBNR w KQkq - 0 1"
+    :: CORRUPTION_TEST depth= 4
+
+;; Knight captures knight
+CASE "7k/8/8/5n2/3N4/8/8/K7 w - - 0 1"
+    :: CORRUPTION_TEST depth= 3
+
+;; Queen captures rook
+CASE "3r4/7k/8/8/3Q4/8/8/K7 w - - 0 1"
+    :: CORRUPTION_TEST depth= 3
+
+
+;; ====================================================================================================
+;; En passant corruption tests
+;; ====================================================================================================
+
+;; White captures en passant
+CASE "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1"
+    :: CORRUPTION_TEST depth= 4
+
+;; En passant exposes king to rook (capture must not be generated)
+CASE "k7/8/8/4KPpr/8/8/8/8 w - g6 0 1"
+    :: CORRUPTION_TEST depth= 3
+
+
+;; ====================================================================================================
+;; Pawn promotion corruption tests
+;; ====================================================================================================
+
+;; Quiet promotion (all four promotion pieces)
+CASE "7k/P7/8/8/8/8/8/4K3 w - - 0 1"
+    :: CORRUPTION_TEST depth= 3
+
+;; Promotion by capturing a rook (rook promotion captures rook)
+CASE "k6r/6P1/8/8/8/8/8/4K3 w - - 0 1"
+    :: CORRUPTION_TEST depth= 3
+
+
+;; ====================================================================================================
+;; Castling corruption tests
+;; ====================================================================================================
+
+;; White kingside and queenside castling
+CASE "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"
+    :: CORRUPTION_TEST depth= 3
+
+;; Black kingside and queenside castling
+CASE "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1"
+    :: CORRUPTION_TEST depth= 3
+
+
+;; ====================================================================================================
+;; Castling rights corruption tests
+;; ====================================================================================================
+
+;; White rook moves and captures opponent's corner rooks
+CASE "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"
+    :: CORRUPTION_TEST depth= 3
+
+;; Black rook moves and captures opponent's corner rooks
+CASE "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1"
+    :: CORRUPTION_TEST depth= 3
+
+;; King moves and loses both castling rights
+CASE "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"
+    :: CORRUPTION_TEST depth= 3

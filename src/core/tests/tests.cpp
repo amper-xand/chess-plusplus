@@ -6,6 +6,7 @@
 // #include <core/notation.hpp>
 
 #include <core/types.hpp>
+#include <format>
 #include <string>
 #include <variant>
 
@@ -24,16 +25,43 @@ class GenerationTest : public ::testing::Test {
     bool execute_corruption_test(const Board& board, int depth) {
         if (depth == 0) return true;  // Success
 
+
+        if (!board.is_valid_position()) {
+            ADD_FAILURE() << std::format(
+                "Passed invalid board into Corruption Test at depth {}, with "
+                "FEN: {}",
+                depth, notation::FEN::from_board(board));
+        }
+
         Board copy = board;
         auto moves = generation::generate_moves(copy);
 
         for (const Move& m : moves) {
             auto s = copy.play(m);
+
+            if (!copy.is_valid_position()) {
+                ADD_FAILURE() << std::format(
+                    "Board became invalid at depth {} after move {}, "
+                    "with "
+                    "FEN: {}"
+                    "\n Resulted in position: {}",
+                    depth, notation::MoveLAN::from_move(m).to_string(),
+                    notation::FEN::from_board(board), notation::FEN::from_board(copy));
+
+                return false;  // Stop recursion
+            }
+
             copy.unplay(m, s);
 
             if (board != copy) {
                 ADD_FAILURE() << std::format(
-                    "Board mismatch after unmaking move at depth {}\n", depth);
+                    "Board mismatch after unmaking move at depth {} after move "
+                    "{}::\n"
+                    "\toriginal: {}\n"
+                    "\tcopy:     {}\n",
+                    depth, notation::MoveLAN::from_move(m).to_string(),
+                    notation::FEN::from_board(board),
+                    notation::FEN::from_board(copy));
                 return false;  // Stop recursion
             }
         }
@@ -61,8 +89,7 @@ class GenerationTest : public ::testing::Test {
             int expected_count = instruction.pieces[piece];
 
             EXPECT_EQ(produced_count, expected_count)
-                // TODO: << std::format("FEN: {}\n",
-                // notation::FEN::to_string(board))
+                << std::format("FEN: {}\n", notation::FEN::from_board(board))
                 << std::format("Expected {} moves: {}, got: {}", piece_name,
                        expected_count, produced_count);
         }

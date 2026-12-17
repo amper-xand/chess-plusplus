@@ -376,7 +376,7 @@ void generation::generate_moves_queen(GenerationContext& context) {
 
         bitboard moves =  //
             magic::rooks::get_avail_moves(blockers, index) |
-            magic::rooks::get_avail_moves(blockers, index);
+            magic::bishops::get_avail_moves(blockers, index);
 
         moves = moves.exclude(blockers ^ capturable);
         moves = moves.mask(context.allowed_squares);
@@ -530,6 +530,7 @@ void generation::get_bitboard_squares_attacked(
     GenerationContext& context, bitboard& attacked_squares) {
     auto board = context.board;
 
+    // bitboard attacked_squares = 0;
 
     struct {
         bitboard diagonal_sliders;
@@ -588,6 +589,7 @@ void generation::get_bitboard_squares_attacked(
         attacked_squares |=
             king_moves[std::countr_zero((bitboard_t)board.enemy(Piece::KINGS))];
 
+    // return attacked_squares;
 }
 
 /*

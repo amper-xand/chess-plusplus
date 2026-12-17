@@ -51,7 +51,7 @@ struct square : public LiteralWrapper<square_t> {
     inline constexpr square up(uint8_t v = 1) const { return value_ + 8 * v; }
     inline constexpr square down(uint8_t v = 1) const { return value_ - 8 * v; }
 
-    inline constexpr bitboard_t bb() const { return 1ul << value_; }
+    inline constexpr bitboard_t bb() const { return value_ < 64 ? (bitboard_t{1} << value_) : 0; }
 
     static inline constexpr square at(uint8_t row, uint8_t col) {
         return col + 8 * row;
@@ -289,6 +289,34 @@ struct Positions {
         if (this->black != other.black) return false;
 
         return true;
+    }
+
+    constexpr inline bool is_valid_position() const {
+        // check that black and white don't share pieces
+        if ((white & black) != 0) return false;
+
+        // check that there are not two pieces in the same spot
+
+        bitboard seen = 0;
+        bitboard shared = 0;
+
+        for (auto piece : Piece::All) {
+            shared |= seen & pieces[piece];
+            seen |= pieces[piece];
+        }
+
+        if (shared != 0) return false;
+
+        // check that there are no colorless pieces
+        // or pieceless colors
+
+        if ((seen & white) != white) return false;
+
+        if ((seen & black) != black) return false;
+
+        if (all().exclude(seen) != 0) return false;
+
+        return  true;
     }
 };
 

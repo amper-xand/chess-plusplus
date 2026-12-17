@@ -15,6 +15,12 @@ const core::Board::State core::Board::play(const Move move) {
     State& state = static_cast<State&>(*this);
     State prev = state;
 
+    // remove the bit of the captured piece
+    if (!move.target.isNone() && !move.en_passant) {
+        colors[!active_color] &= ~move.to.bb();
+        pieces[move.target] &= ~move.to.bb();
+    }
+
     // move the piece bit to its new position
     colors[active_color] &= ~move.from.bb();
     colors[active_color] |= move.to.bb();
@@ -29,12 +35,7 @@ const core::Board::State core::Board::play(const Move move) {
         state.halfmove_clock = 0;
     }
 
-    // remove the bit of the captured piece
-    if (!move.target.isNone()) {
-        colors[!active_color] &= ~move.to.bb();
-    }
-
-    // clear the en en passant state
+    // clear the en passant state
     state.en_passant_target_square = square::out_of_bounds;
 
     // capture en passant
@@ -42,6 +43,7 @@ const core::Board::State core::Board::play(const Move move) {
         square capture = active_color ? move.to.down() : move.to.up();
 
         colors[!active_color] &= ~capture.bb();
+        pieces[move.target] &= ~capture.bb();
     }
 
     // set en passant due to double advance
@@ -66,14 +68,14 @@ const core::Board::State core::Board::play(const Move move) {
 
         if (move.from > move.to) {
             rook_movement &=
-                bitboard::masks::file(0) | bitboard::masks::file(2);
-
-            set_castling_right(false);
-        } else {
-            rook_movement &=
-                bitboard::masks::file(7) | bitboard::masks::file(4);
+                bitboard::masks::file(0) | bitboard::masks::file(3);
 
             set_castling_left(false);
+        } else {
+            rook_movement &=
+                bitboard::masks::file(7) | bitboard::masks::file(5);
+
+            set_castling_right(false);
         }
 
         rooks ^= rook_movement;
@@ -131,8 +133,14 @@ void core::Board::unplay(const Move move, const State prev) {
     // return the board to its previous state
     static_cast<State&>(*this) = prev;
 
+    // if there was a promotion
+    // delete the promoted piece
+    if (!move.promotion.isNone()) {
+        pieces[move.promotion] &= ~move.to.bb();
+    }
+
     // move the piece to its original position
-    // if there is a promotion this adds an extra pawn *
+    // if there is a promotion this adds an extra pawn
     colors[active_color] &= ~move.to.bb();
     colors[active_color] |= move.from.bb();
     pieces[move.moved] &= ~move.to.bb();
@@ -152,12 +160,6 @@ void core::Board::unplay(const Move move, const State prev) {
         colors[!active_color] |= pawn.bb();
     }
 
-    // if there was a promotion
-    // delete the promoted piece
-    if (!move.promotion.isNone()) {
-        pieces[move.promotion] ^= move.to.bb();
-    }
-
     // if there was a castle then
     // move the rook back to its original position
     if (move.castle) {
@@ -168,10 +170,10 @@ void core::Board::unplay(const Move move, const State prev) {
 
         if (move.from > move.to) {
             rook_movement &=
-                bitboard::masks::file(0) | bitboard::masks::file(2);
+                bitboard::masks::file(0) | bitboard::masks::file(3);
         } else {
             rook_movement &=
-                bitboard::masks::file(7) | bitboard::masks::file(4);
+                bitboard::masks::file(7) | bitboard::masks::file(5);
         }
 
         rooks ^= rook_movement;

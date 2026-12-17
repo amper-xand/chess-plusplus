@@ -36,7 +36,7 @@ struct MoveLAN {
 
     bool matches_move(Move move) noexcept(true);
 
-    std::string to_string();
+    const std::string to_string() const;
 };
 
 }  // namespace core::notation
@@ -59,4 +59,7 @@ Board::State::Castling parse_castling_availability(  //
 
 square parse_en_passant_target_square(  //
     std::string_view str) noexcept(false);
+
+const std::string from_board(const Board& board);
+
 }  // namespace core::notation::FEN

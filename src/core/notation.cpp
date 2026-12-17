@@ -171,7 +171,90 @@ core::Board core::notation::FEN::parse_string(std::string_view fen) {
     return parsed;
 }
 
-// Parses the data of a field and parses it base on its position.
+const std::string core::notation::FEN::from_board(const Board& board) {
+    using namespace std::placeholders;
+
+    std::string str;
+
+    for (int rank : std::views::iota(0, 8) | std::views::reverse) {
+        auto files = std::views::iota(0, 8) | std::views::reverse;
+        auto indices =
+            files | std::views::transform(std::bind(square::at, rank, _1));
+
+        auto pieces = indices | std::views::transform([&](square index) {
+            return board.piece(index);
+        });
+
+        auto colors = indices | std::views::transform([&](square index) {
+            return board.color(index);
+        });
+
+        int empty_tiles_count = 0;
+
+        for (auto [piece, color] : std::views::zip(pieces, colors)) {
+            if (piece.isNone()) {
+                empty_tiles_count++;
+            } else {
+                if (empty_tiles_count != 0) {
+                    str += '0' + empty_tiles_count;
+                    empty_tiles_count = 0;
+                }
+
+                str += notation::piece_toc(piece, color);
+            }
+        }
+
+        if (empty_tiles_count != 0) {
+            str += '0' + empty_tiles_count;
+        }
+
+        if (rank > 0) str += '/';
+    }
+
+    str += ' ';
+
+    str += board.active_color.isWhite() ? 'w' : 'b';
+
+    str += ' ';
+
+    bool some_castle = false;
+
+    if (board.castling_availability.white_right) {
+        str += 'K';
+        some_castle = true;
+    }
+
+    if (board.castling_availability.white_left) {
+        str += 'Q';
+        some_castle = true;
+    }
+
+    if (board.castling_availability.black_right) {
+        str += 'k';
+        some_castle = true;
+    }
+
+    if (board.castling_availability.black_left) {
+        str += 'q';
+        some_castle = true;
+    }
+
+    if (!some_castle) str += '-';
+
+    str += ' ';
+
+    if (board.en_passant_target_square == square::out_of_bounds) {
+        str += '-';
+    } else {
+        str += square_tostr(board.en_passant_target_square);
+    }
+
+    // TODO: half move, full move clocks
+
+    return str;
+}
+
+// Parses the data of a field and parses it based on its position.
 //
 // Helper function to fill data during parsing.
 void core::notation::FEN::parse_fieldstr_into(
@@ -329,7 +412,7 @@ core::Board::State::Castling core::notation::FEN::parse_castling_availability(
     }
 
     if (str.find('q') != std::string::npos) {
-        castling.black_right = true;
+        castling.black_left = true;
     }
 
     return castling;
@@ -372,7 +455,7 @@ bool core::notation::MoveLAN::matches_move(Move move) noexcept(true) {
     return true;
 }
 
-std::string core::notation::MoveLAN::to_string() {
+const std::string core::notation::MoveLAN::to_string() const {
     auto str = square_tostr(this->from) + square_tostr(this->to);
 
     if (!this->promotion.isNone()) {
