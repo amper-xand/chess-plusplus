@@ -1,4 +1,4 @@
-#include <core/types.hpp>
+#include "board.hpp"
 
 #include <cassert>
 

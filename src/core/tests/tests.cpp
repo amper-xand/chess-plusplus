@@ -1,14 +1,12 @@
-#include <algorithm>
 #include <core/generation.hpp>
 
 #include "dottest.hpp"
 #include "gtest/gtest.h"
-// #include <core/notation.hpp>
 
-#include <core/types.hpp>
 #include <format>
 #include <string>
 #include <variant>
+#include <algorithm>
 
 #include <gtest/gtest.h>
 #define TOML_EXCEPTIONS 0

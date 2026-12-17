@@ -1,4 +1,4 @@
-#include "types.hpp"
+#include <core/primitives/board.hpp>
 
 #include <stdexcept>
 #include <string>

@@ -1,6 +1,5 @@
 #include <core/generation.hpp>
 #include <core/notation.hpp>
-#include <core/types.hpp>
 
 #include <exception>
 #include <iostream>
