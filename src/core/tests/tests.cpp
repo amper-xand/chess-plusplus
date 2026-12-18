@@ -1,4 +1,3 @@
-
 #include "dottest.hpp"
 #include "gtest/gtest.h"
 
@@ -10,7 +9,6 @@
 #include <string>
 #include <variant>
 #include <algorithm>
-
 #include <filesystem>
 
 namespace core::test {

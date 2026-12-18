@@ -478,44 +478,80 @@ void generation::generate_moves_king(GenerationContext& context) {
 
     if (context.in_check) return;
 
-    bitboard left_blockers;
-    left_blockers = bitboard::masks::file(1) | bitboard::masks::file(2);
-    left_blockers &= board.active_color ? bitboard::masks::rank(0)
-                                        : bitboard::masks::rank(7);
-    left_blockers &= blockers | context.attacked_squares;
+    bitboard home_rank;
+    home_rank = board.active_color ? bitboard::masks::rank(0)
+                                   : bitboard::masks::rank(7);
 
-    bitboard left_rook = board.allied(Piece::ROOKS);
-    left_rook &= bitboard::masks::file(0);
-    left_rook &= board.active_color ? bitboard::masks::rank(0)
-                                    : bitboard::masks::rank(7);
-
-    if (board.get_castling_left() && left_blockers == 0 & left_rook != 0) {
-        Move& m = context.next();
-
-        m.moved = Piece::KINGS;
-        m.from = index;
-        m.to = index + 2;
-
-        m.castle = true;
+    // only allow castling if the king is on its original square
+    if (index != (board.active_color ? square::at(0, 4)
+                                    : square::at(7, 4))) {
+        return;
     }
 
-    bitboard right_blockers;
-    right_blockers = bitboard::masks::file(6) | bitboard::masks::file(5) |
-        bitboard::masks::file(4);
-    right_blockers &= board.active_color ? bitboard::masks::rank(0)
-                                         : bitboard::masks::rank(7);
+    // check blockers for queenside castling
+    bitboard left_blockers;
+    left_blockers =
+        bitboard::masks::file(1) |
+        bitboard::masks::file(2) |
+        bitboard::masks::file(3);
 
-    bitboard right_rook = board.allied(Piece::ROOKS);
-    right_rook &= bitboard::masks::file(7);
-    right_rook &= board.active_color ? bitboard::masks::rank(0)
-                                     : bitboard::masks::rank(7);
+    left_blockers &= home_rank;
+    left_blockers &= board.all();
 
-    if (board.get_castling_right() && right_blockers == 0 && right_rook != 0) {
+    // check attacked squares for queenside castling
+    bitboard left_attacked;
+    left_attacked =
+        bitboard::masks::file(2) |
+        bitboard::masks::file(3);
+
+    left_attacked &= home_rank;
+    left_attacked &= context.attacked_squares;
+
+    // check the queenside rook
+    bitboard left_rook = board.allied(Piece::ROOKS);
+    left_rook &= bitboard::masks::file(0);
+    left_rook &= home_rank;
+
+    if (board.get_castling_left() &&
+        left_blockers == 0 &&
+        left_attacked == 0 &&
+        left_rook != 0) {
         Move& m = context.next();
 
         m.moved = Piece::KINGS;
         m.from = index;
         m.to = index - 2;
+
+        m.castle = true;
+    }
+
+    // check blockers for kingside castling
+    bitboard right_blockers;
+    right_blockers =
+        bitboard::masks::file(5) |
+        bitboard::masks::file(6);
+
+    right_blockers &= home_rank;
+    right_blockers &= board.all();
+
+    // check attacked squares for kingside castling
+    bitboard right_attacked = right_blockers;
+    right_attacked &= context.attacked_squares;
+
+    // check the kingside rook
+    bitboard right_rook = board.allied(Piece::ROOKS);
+    right_rook &= bitboard::masks::file(7);
+    right_rook &= home_rank;
+
+    if (board.get_castling_right() &&
+        right_blockers == 0 &&
+        right_attacked == 0 &&
+        right_rook != 0) {
+        Move& m = context.next();
+
+        m.moved = Piece::KINGS;
+        m.from = index;
+        m.to = index + 2;
 
         m.castle = true;
     }
