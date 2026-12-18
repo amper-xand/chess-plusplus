@@ -372,3 +372,253 @@ CASE "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1"
 ;; King moves and loses both castling rights
 CASE "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"
     :: CORRUPTION_TEST depth= 3
+
+
+;; ====================================================================================================
+;; En passant validation tests
+;; ====================================================================================================
+
+;; White captures en passant
+CASE "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1"
+    :: SEQUENCE_TEST sequence= e5d6 end= "4k3/8/3P4/8/8/8/8/4K3 b - - 0 1"
+    :: CORRUPTION_TEST depth= 2
+
+;; Black captures en passant
+CASE "4k3/8/8/8/3pP3/8/8/4K3 b - e3 0 1"
+    :: SEQUENCE_TEST sequence= d4e3 end= "4k3/8/8/8/8/4p3/8/4K3 w - - 0 2"
+    :: CORRUPTION_TEST depth= 2
+
+
+;; ====================================================================================================
+;; En passant after double pawn advances
+;; ====================================================================================================
+
+;; White captures after Black advances two squares
+CASE "4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1"
+    :: SEQUENCE_TEST sequence= d7d5+e5d6 end= "4k3/8/3P4/8/8/8/8/4K3 b - - 0 2"
+    :: CORRUPTION_TEST depth= 2
+
+;; Black captures after White advances two squares
+CASE "4k3/8/8/8/3p4/8/4P3/4K3 w - - 0 1"
+    :: SEQUENCE_TEST sequence= e2e4+d4e3 end= "4k3/8/8/8/8/4p3/8/4K3 w - - 0 2"
+    :: CORRUPTION_TEST depth= 2
+
+
+;; ====================================================================================================
+;; En passant expiration
+;; ====================================================================================================
+
+;; En passant opportunity expires after another move
+CASE "4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1"
+    :: SEQUENCE_TEST sequence= d7d5+e1e2+e8e7 end= "8/4k3/8/3pP3/8/8/4K3/8 w - - 2 2"
+    :: CORRUPTION_TEST depth= 2
+
+
+;; ====================================================================================================
+;; En passant as check evasion
+;; ====================================================================================================
+
+;; En passant captures the checking pawn
+CASE "4k3/8/8/2Pp4/4K3/8/8/8 w - d6 0 1"
+    :: SEQUENCE_TEST sequence= c5d6 end= "4k3/8/3P4/8/4K3/8/8/8 b - - 0 1"
+    :: CORRUPTION_TEST depth= 2
+
+
+;; ====================================================================================================
+;; En passant discovered attacks
+;; ====================================================================================================
+
+;; En passant must not expose the king to a horizontal rook attack
+CASE "k7/8/8/4KPpr/8/8/8/8 w - g6 0 1"
+    :: ILLEGAL_MOVE_TEST move= f5g6
+    :: EXPECT_MOVE_TEST move= f5f6
+    :: CORRUPTION_TEST depth= 2
+
+
+;; ====================================================================================================
+;; Castling validation tests
+;; ====================================================================================================
+
+;; White kingside castling
+CASE "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= e1g1 end= "r3k2r/8/8/8/8/8/8/R4RK1 b kq - 1 1"
+    :: CORRUPTION_TEST depth= 2
+
+;; White queenside castling
+CASE "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= e1c1 end= "r3k2r/8/8/8/8/8/8/2KR3R b kq - 1 1"
+    :: CORRUPTION_TEST depth= 2
+
+;; Black kingside castling
+CASE "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= e8g8 end= "r4rk1/8/8/8/8/8/8/R3K2R w KQ - 1 2"
+    :: CORRUPTION_TEST depth= 2
+
+;; Black queenside castling
+CASE "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= e8c8 end= "2kr3r/8/8/8/8/8/8/R3K2R w KQ - 1 2"
+    :: CORRUPTION_TEST depth= 2
+
+
+;; ====================================================================================================
+;; Consecutive castling
+;; ====================================================================================================
+
+;; White castles kingside, Black castles queenside
+CASE "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= e1g1+e8c8 end= "2kr3r/8/8/8/8/8/8/R4RK1 w Qk - 2 2"
+    :: CORRUPTION_TEST depth= 2
+
+
+;; ====================================================================================================
+;; Castling through attacked squares
+;; ====================================================================================================
+
+;; Queenside castling is allowed when b1 is attacked
+;; The king does not cross b1
+CASE "1r2k3/8/8/8/8/8/8/R3K3 w Q - 0 1"
+    :: SEQUENCE_TEST sequence= e1c1 end= "1r2k3/8/8/8/8/8/8/2KR4 b - - 1 1"
+    :: CORRUPTION_TEST depth= 2
+
+
+;; ====================================================================================================
+;; Castling rights revoked by king movement
+;; ====================================================================================================
+
+;; Moving the king and returning does not restore castling rights
+CASE "r3k2r/4p3/8/8/8/8/8/R3K2R w KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= e1e2+e7e6+e2e1 end= "r3k2r/8/4p3/8/8/8/8/R3K2R b kq - 1 2"
+    :: CORRUPTION_TEST depth= 2
+
+
+;; ====================================================================================================
+;; Castling rights revoked by rook movement
+;; ====================================================================================================
+
+;; White queenside rook moves and returns
+CASE "r3k2r/4p3/8/8/8/8/8/R3K2R w KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= a1a2+e7e6+a2a1 end= "r3k2r/8/4p3/8/8/8/8/R3K2R b Kkq - 1 2"
+    :: CORRUPTION_TEST depth= 2
+
+;; White kingside rook moves and returns
+CASE "r3k2r/4p3/8/8/8/8/8/R3K2R w KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= h1h2+e7e6+h2h1 end= "r3k2r/8/4p3/8/8/8/8/R3K2R b Qkq - 1 2"
+    :: CORRUPTION_TEST depth= 2
+
+;; Black queenside rook moves and returns
+CASE "r3k2r/8/8/8/8/8/4P3/R3K2R b KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= a8a7+e2e3+a7a8 end= "r3k2r/8/8/8/8/4P3/8/R3K2R w KQk - 1 3"
+    :: CORRUPTION_TEST depth= 2
+
+;; Black kingside rook moves and returns
+CASE "r3k2r/8/8/8/8/8/4P3/R3K2R b KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= h8h7+e2e3+h7h8 end= "r3k2r/8/8/8/8/4P3/8/R3K2R w KQq - 1 3"
+    :: CORRUPTION_TEST depth= 2
+
+
+;; ====================================================================================================
+;; Castling rights revoked by capturing corner rooks
+;; ====================================================================================================
+
+;; White captures Black queenside rook
+CASE "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= a1a8 end= "R3k2r/8/8/8/8/8/8/4K2R b Kk - 0 1"
+    :: CORRUPTION_TEST depth= 2
+
+;; White captures Black kingside rook
+CASE "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= h1h8 end= "r3k2R/8/8/8/8/8/8/R3K3 b Qq - 0 1"
+    :: CORRUPTION_TEST depth= 2
+
+;; Black captures White queenside rook
+CASE "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= a8a1 end= "4k2r/8/8/8/8/8/8/r3K2R w Kk - 0 2"
+    :: CORRUPTION_TEST depth= 2
+
+;; Black captures White kingside rook
+CASE "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1"
+    :: SEQUENCE_TEST sequence= h8h1 end= "r3k3/8/8/8/8/8/8/R3K2r w Qq - 0 2"
+    :: CORRUPTION_TEST depth= 2
+
+
+;; ====================================================================================================
+;; Illegal en passant tests
+;; ====================================================================================================
+
+;; En passant exposes the king to a horizontal rook attack
+CASE "k7/8/8/4KPpr/8/8/8/8 w - g6 0 1"
+    :: ILLEGAL_MOVE_TEST move= f5g6
+    :: EXPECT_MOVE_TEST move= f5f6
+
+;; En passant is unavailable without an en passant target
+CASE "4k3/8/8/3pP3/8/8/8/4K3 w - - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e5d6
+
+
+;; ====================================================================================================
+;; Illegal castling tests
+;; ====================================================================================================
+
+;; White king is currently in check
+CASE "k3r3/8/8/8/8/8/8/R3K2R w KQ - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1g1
+    :: ILLEGAL_MOVE_TEST move= e1c1
+
+;; Queenside castling through an attacked square (d1)
+CASE "3rk3/8/8/8/8/8/8/R3K3 w Q - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1c1
+
+;; Queenside castling into an attacked square (c1)
+CASE "2r1k3/8/8/8/8/8/8/R3K3 w Q - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1c1
+
+;; Kingside castling through an attacked square (f1)
+CASE "k4r2/8/8/8/8/8/8/4K2R w K - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1g1
+
+;; Kingside castling into an attacked square (g1)
+CASE "k5r1/8/8/8/8/8/8/4K2R w K - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1g1
+
+
+;; ====================================================================================================
+;; Castling blocked by occupied squares
+;; ====================================================================================================
+
+;; Queenside blocked by b1
+CASE "4k3/8/8/8/8/8/8/RN2K3 w Q - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1c1
+
+;; Queenside blocked by c1
+CASE "4k3/8/8/8/8/8/8/R1N1K3 w Q - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1c1
+
+;; Queenside blocked by d1
+CASE "4k3/8/8/8/8/8/8/R2NK3 w Q - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1c1
+
+;; Kingside blocked by f1
+CASE "4k3/8/8/8/8/8/8/4KB1R w K - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1g1
+
+;; Kingside blocked by g1
+CASE "4k3/8/8/8/8/8/8/4K1NR w K - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1g1
+
+
+;; ====================================================================================================
+;; Castling unavailable without the correct rook or rights
+;; ====================================================================================================
+
+;; Queenside rook is missing
+CASE "4k3/8/8/8/8/8/8/4K2R w Q - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1c1
+
+;; Kingside rook is missing
+CASE "4k3/8/8/8/8/8/8/R3K3 w K - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1g1
+
+;; Neither castling right is available
+CASE "r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1"
+    :: ILLEGAL_MOVE_TEST move= e1g1
+    :: ILLEGAL_MOVE_TEST move= e1c1

@@ -23,7 +23,7 @@ const core::notation::MoveUCI core::notation::MoveUCI::from_move(
     return MoveUCI{move.from, move.to, move.promotion};
 }
 
-bool core::notation::MoveUCI::matches_move(Move move) noexcept(true) {
+bool core::notation::MoveUCI::matches_move(Move move) const noexcept(true) {
     if (this->from != move.from) return false;
     if (this->to != move.to) return false;
     if (this->promotion != move.promotion) return false;

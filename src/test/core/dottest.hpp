@@ -34,8 +34,14 @@ struct SequenceTest {
     std::optional<core::Board> end;
 };
 
+struct IllegalMove {
+    // Checks that a given move is not generated
+    // that is to say it is illegal
+    notation::MoveUCI move;
+};
+
 using TestInstruction =
-    std::variant<ExpectCountTest, CorruptionTest, ExpectMoveTest, SequenceTest>;
+    std::variant<ExpectCountTest, CorruptionTest, ExpectMoveTest, SequenceTest, IllegalMove>;
 
 struct TestCase {
     // A game position with a series of tests

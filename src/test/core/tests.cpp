@@ -1,3 +1,6 @@
+#include "core/notation/uci.hpp"
+#include "core/primitives/board.hpp"
+#include "core/primitives/move.hpp"
 #include "dottest.hpp"
 #include "gtest/gtest.h"
 
@@ -90,6 +93,81 @@ class GenerationTest : public ::testing::Test {
         }
     }
 
+    void execute_expect_moves_test(
+            std::string_view fen,
+            const std::vector<core::Move>& moves,
+            const std::vector<notation::MoveUCI>& expected
+            ) {
+
+        for (auto expt : expected) {
+            bool is_generated = false;
+            
+            for (auto move : moves) {
+                if (expt.matches_move(move)) {
+                    is_generated = true;
+                    break;
+                }
+            }
+
+            if (!is_generated) {
+                ADD_FAILURE() << std::format(
+                    "MISSING MOVE:: Movement {} was expected in {}, but it wasn't generated.",
+                    expt.to_string(), fen
+                    );
+            }
+        }
+    }
+
+    void execute_illegal_moves_test(
+            std::string_view fen,
+            const std::vector<core::Move>& moves,
+            const std::vector<notation::MoveUCI>& illegal
+            ) {
+
+        for (auto ill : illegal) {
+            bool is_generated = false;
+            
+            for (auto move : moves) {
+                if (ill.matches_move(move)) {
+                    is_generated = true;
+                    break;
+                }
+            }
+
+            if (is_generated) {
+                ADD_FAILURE() << std::format(
+                    "ILLEGAL MOVE:: Movement {} was illegal in {}, but it was generated.",
+                    ill.to_string(), fen
+                    );
+            }
+        }
+    }
+
+    void execute_sequence_test(const dottest::SequenceTest& instruction, Board board) {
+        for (auto& expected : instruction.sequence) {
+            auto moves = generation::generate_moves(board);
+
+            bool is_generated = false;
+            
+            for (auto move : moves) {
+                if (expected.matches_move(move)) {
+                    is_generated = true;
+
+                    board.play(move);
+
+                    break;
+                }
+            }
+
+            if (!is_generated) {
+                FAIL() << std::format(
+                    "BROKEN SEQUENCE:: Movement {} was expected in {}, but it wasn't generated.",
+                    expected.to_string(), notation::FEN::from_board(board)
+                    );
+            }
+        }
+    }
+
    public:
     static core::test::dottest::TestFile test_file;
 };
@@ -105,6 +183,10 @@ TEST_P(GenerationTestWithParam, ExecuteAllInstructions) {
     EXPECT_FALSE(test_case.instructions.empty())
         << "Test case " << GetParam() << " has no instructions";
 
+    // bunch up expected and illegal moves to reduce generation
+    std::vector<notation::MoveUCI> expected_moves;
+    std::vector<notation::MoveUCI> illegal_moves;
+
     for (const dottest::TestInstruction& instruction : test_case.instructions) {
         if (std::holds_alternative<dottest::CorruptionTest>(instruction)) {
             const auto& corruption_test =
@@ -115,8 +197,7 @@ TEST_P(GenerationTestWithParam, ExecuteAllInstructions) {
                     test_case.position, corruption_test.depth);
             });
 
-        } else if (std::holds_alternative<dottest::ExpectCountTest>(
-                       instruction)) {
+        } else if (std::holds_alternative<dottest::ExpectCountTest>(instruction)) {
             const auto& expect_count_test =
                 std::get<dottest::ExpectCountTest>(instruction);
 
@@ -124,10 +205,35 @@ TEST_P(GenerationTestWithParam, ExecuteAllInstructions) {
                 execute_expect_count_test(
                     expect_count_test, test_case.position);
             });
-        } else if (std::holds_alternative<dottest::ExpectMoveTest>(
-                       instruction)) {
+        } else if (std::holds_alternative<dottest::ExpectMoveTest>(instruction)) {
+            const auto& expect_move_test =
+                std::get<dottest::ExpectMoveTest>(instruction);
+
+            expected_moves.emplace_back(expect_move_test.move);
         } else if (std::holds_alternative<dottest::SequenceTest>(instruction)) {
+            const auto& expect_sequence_test =
+                std::get<dottest::SequenceTest>(instruction);
+
+            execute_sequence_test(expect_sequence_test, test_case.position);
+        } else if (std::holds_alternative<dottest::IllegalMove>(instruction)) {
+            const auto& illegal_move_test =
+                std::get<dottest::IllegalMove>(instruction);
+
+            illegal_moves.emplace_back(illegal_move_test.move);
         }
+
+        auto fen = notation::FEN::from_board(test_case.position);
+        auto moves = generation::generate_moves(test_case.position);
+
+        EXPECT_NO_FATAL_FAILURE({
+                execute_expect_moves_test(
+                    fen, moves, expected_moves);
+        });
+
+        EXPECT_NO_FATAL_FAILURE({
+                execute_illegal_moves_test(
+                    fen, moves, illegal_moves);
+        });
     }
 }
 

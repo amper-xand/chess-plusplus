@@ -17,7 +17,7 @@ struct MoveUCI {
     static const MoveUCI parse_string(std::string_view lan) noexcept(false);
     static const MoveUCI from_move(Move move) noexcept(true);
 
-    bool matches_move(Move move) noexcept(true);
+    bool matches_move(Move move) const noexcept(true);
 
     const std::string to_string() const;
 };

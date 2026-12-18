@@ -12,6 +12,7 @@
 
 #include <fstream>
 #include <iostream>
+#include <variant>
 
 namespace core::test::dottest {
 
@@ -320,6 +321,12 @@ MACHINE_STATE arg_instruction_kind(std::string_view token, TestCase& target) {
         return AWAITING__ARGNAME_or_INSTRUCTION_or_CASE;
     }
 
+    if ("ILLEGAL_MOVE_TEST" == token) {
+        target.instructions.emplace_back(IllegalMove(
+            notation::MoveUCI{Piece::NONE, Piece::NONE, Piece::NONE}));
+        return AWAITING__ARGNAME_or_INSTRUCTION_or_CASE;
+    }
+
     throw parser_error(
         std::format("Error:: Unkown instruction type: '{}'", token));
 }
@@ -445,6 +452,19 @@ MACHINE_STATE arg_argvalue(
 
         throw parser_error(std::format(
             "ERROR:: Unkown argument for SEQUENCE_TEST: '{}'", token));
+    }
+
+    if (std::holds_alternative<IllegalMove>(target)) {
+        if (argname == "move=") {
+            notation::MoveUCI move = notation::MoveUCI::parse_string(token);
+
+            std::get<IllegalMove>(target).move = move;
+
+            return AWAITING__ARGNAME_or_INSTRUCTION_or_CASE;
+        }
+
+        throw parser_error(std::format(
+            "ERROR:: Unkown argument for ILLEGAL_MOVE_TEST: '{}'", token));
     }
 
     throw parser_error("ERROR:: Invalid instruction type in arg_argvalue");
