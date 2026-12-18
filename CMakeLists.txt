@@ -18,14 +18,6 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(googletest)
 
-include(FetchContent)
-FetchContent_Declare(
-    tomlplusplus
-    GIT_REPOSITORY https://github.com/marzer/tomlplusplus.git
-    GIT_TAG        v3.4.0
-)
-FetchContent_MakeAvailable(tomlplusplus)
-
 set(CHESSY_CORE_FILES
     src/core/generation.cpp
     src/core/magic.cpp
@@ -58,7 +50,6 @@ add_executable(test_core
 target_link_libraries(
   test_core
   GTest::gtest_main
-  tomlplusplus::tomlplusplus
 )
 
 add_custom_target(copy_tests_cases

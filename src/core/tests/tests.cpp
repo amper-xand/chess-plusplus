@@ -7,11 +7,6 @@
 #include <string>
 #include <variant>
 #include <algorithm>
-
-#include <gtest/gtest.h>
-#define TOML_EXCEPTIONS 0
-#include <toml++/toml.hpp>
-
 #include <filesystem>
 
 namespace core::test {
