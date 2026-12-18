@@ -22,7 +22,11 @@ set(CHESSY_CORE_FILES
     src/core/generation.cpp
     src/core/magic.cpp
     src/core/primitives/board.cpp
-    src/core/notation.cpp
+    src/core/notation/coordinates.cpp
+    src/core/notation/pieces.cpp
+    src/core/notation/uci.cpp
+    src/core/notation/fen.cpp
+    src/core/notation/ascii.cpp
 )
 
 # main binary, the engine

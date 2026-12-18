@@ -1,12 +1,16 @@
-#include <core/generation.hpp>
 
 #include "dottest.hpp"
 #include "gtest/gtest.h"
+
+#include <core/generation.hpp>
+#include <core/notation/fen.hpp>
+#include <core/notation/pieces.hpp>
 
 #include <format>
 #include <string>
 #include <variant>
 #include <algorithm>
+
 #include <filesystem>
 
 namespace core::test {
@@ -38,7 +42,7 @@ class GenerationTest : public ::testing::Test {
                     "with "
                     "FEN: {}"
                     "\n Resulted in position: {}",
-                    depth, notation::MoveLAN::from_move(m).to_string(),
+                    depth, notation::MoveUCI::from_move(m).to_string(),
                     notation::FEN::from_board(board), notation::FEN::from_board(copy));
 
                 return false;  // Stop recursion
@@ -52,7 +56,7 @@ class GenerationTest : public ::testing::Test {
                     "{}::\n"
                     "\toriginal: {}\n"
                     "\tcopy:     {}\n",
-                    depth, notation::MoveLAN::from_move(m).to_string(),
+                    depth, notation::MoveUCI::from_move(m).to_string(),
                     notation::FEN::from_board(board),
                     notation::FEN::from_board(copy));
                 return false;  // Stop recursion

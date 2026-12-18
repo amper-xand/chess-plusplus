@@ -1,5 +1,9 @@
 #include <core/generation.hpp>
-#include <core/notation.hpp>
+
+#include <core/notation/fen.hpp>
+#include <core/notation/uci.hpp>
+#include <core/notation/ascii.hpp>
+#include <core/notation/errors.hpp>
 
 #include <exception>
 #include <iostream>
@@ -104,8 +108,8 @@ void play_game(const std::string& fen_str) {
         std::sample(moves.begin(), moves.end(), std::back_inserter(example), 1,
             std::mt19937{std::random_device{}()});
 
-        core::notation::MoveLAN exampleLAN =
-            core::notation::MoveLAN::from_move(example[0]);
+        core::notation::MoveUCI exampleLAN =
+            core::notation::MoveUCI::from_move(example[0]);
 
         std::println("{}", core::notation::draw_board_ascii(board));
         std::println("Select a move using long algebraic notation.");
@@ -116,7 +120,7 @@ void play_game(const std::string& fen_str) {
         if (!std::getline(std::cin, selected_str)) {
         }
 
-        auto selected = core::notation::MoveLAN::parse_string(selected_str);
+        auto selected = core::notation::MoveUCI::parse_string(selected_str);
 
         bool selected_move = false;
 

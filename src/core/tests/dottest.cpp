@@ -1,5 +1,8 @@
 #include "dottest.hpp"
 
+#include <core/notation/pieces.hpp>
+#include <core/notation/fen.hpp>
+
 #include <cctype>
 #include <charconv>
 #include <exception>
@@ -308,7 +311,7 @@ MACHINE_STATE arg_instruction_kind(std::string_view token, TestCase& target) {
 
     if ("EXPECT_MOVE_TEST" == token) {
         target.instructions.emplace_back(ExpectMoveTest(
-            notation::MoveLAN{Piece::NONE, Piece::NONE, Piece::NONE}));
+            notation::MoveUCI{Piece::NONE, Piece::NONE, Piece::NONE}));
         return AWAITING__ARGNAME_or_INSTRUCTION_or_CASE;
     }
 
@@ -409,7 +412,7 @@ MACHINE_STATE arg_argvalue(
 
     if (std::holds_alternative<ExpectMoveTest>(target)) {
         if (argname == "move=") {
-            notation::MoveLAN move = notation::MoveLAN::parse_string(token);
+            notation::MoveUCI move = notation::MoveUCI::parse_string(token);
 
             std::get<ExpectMoveTest>(target).move = move;
 
@@ -424,7 +427,7 @@ MACHINE_STATE arg_argvalue(
         if (argname == "sequence=") {
             auto moves = token | std::views::split('+') |
                 std::views::transform([](auto&& r) {
-                    return notation::MoveLAN::parse_string(
+                    return notation::MoveUCI::parse_string(
                         std::string_view(r.begin(), r.end()));
                 });
 

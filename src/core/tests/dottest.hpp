@@ -1,4 +1,5 @@
-#include <core/notation.hpp>
+#include <core/primitives/board.hpp>
+#include <core/notation/uci.hpp>
 
 #include <optional>
 #include <string_view>
@@ -23,13 +24,13 @@ struct ExpectCountTest {
 
 struct ExpectMoveTest {
     // Expects to generate a specific move
-    notation::MoveLAN move;
+    notation::MoveUCI move;
 };
 
 struct SequenceTest {
     // Expects to generate a sequence of moves
     // ?Expects a final position
-    std::vector<notation::MoveLAN> sequence;
+    std::vector<notation::MoveUCI> sequence;
     std::optional<core::Board> end;
 };
 

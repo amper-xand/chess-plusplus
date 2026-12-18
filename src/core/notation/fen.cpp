@@ -1,146 +1,29 @@
-#include "notation.hpp"
+#include "fen.hpp"
 
-#include <cctype>
+#include "errors.hpp"
+#include "coordinates.hpp"
+#include "pieces.hpp"
+
 #include <format>
-
-#include <exception>
-
 #include <functional>
 #include <ranges>
 
-core::square core::notation::strto_square(std::string_view str) {
-    if (str.length() != 2) {
-        throw notation::malformed_data(std::format(  //
-            "ERROR:: data='{}' is not of length=2 while parsing core::square",
-            str));
-    }
+namespace core::notation::FEN {
 
-    if ((std::string("abcdefgh").find(str[0]) == std::string::npos) ||
-        (std::string("12345678").find(str[1]) == std::string::npos)) {
-        throw notation::invalid_token(std::format(  //
-            "ERROR:: Unexpected token in '{}' while parsing core::square",
-            str));
-    }
+void parse_fieldstr_into(
+    Board& target, int index, std::string_view data) noexcept(false);
 
-    int file = 'h' - str[0];
-    int rank = str[1] - '1';
+Board::Positions parse_placement_data(  //
+    std::string_view data) noexcept(false);
 
-    return square::at(rank, file);
-}
+Color parse_active_color(char c) noexcept(false);
 
-std::string core::notation::square_tostr(square square) {
-    char file = std::string("hgfedcba").at(square.column());
-    char rank = std::string("12345678").at(square.row());
+Board::State::Castling parse_castling_availability(  //
+    std::string_view str) noexcept(false);
 
-    return (std::string){file, rank};
-}
+square parse_en_passant_target_square(  //
+    std::string_view str) noexcept(false);
 
-std::tuple<core::Piece, core::Color> core::notation::cto_piece(char c) {
-    Color color = !!std::isupper(c);
-
-    // clang-format off
-    switch (c) {
-    case 'p': case 'P':
-        return {Piece::PAWNS, color};
-
-    case 'n': case 'N':
-        return {Piece::KNIGHTS, color};
-
-    case 'b': case 'B':
-        return {Piece::BISHOPS, color};
-
-    case 'r': case 'R':
-        return {Piece::ROOKS, color};
-
-    case 'q': case 'Q':
-        return {Piece::QUEENS, color};
-
-    case 'k': case 'K':
-        return {Piece::KINGS, color};
-    }
-    // clang-format on
-
-    throw notation::invalid_token(std::format(  //
-        "ERROR:: Unexpected character {} when parsing core::Piece", c));
-}
-
-char core::notation::piece_toc(Piece piece, Color color) {
-    // clang-format off
-    switch (piece) {
-        case Piece::PAWNS   : return color ? 'P' : 'p';
-        case Piece::KNIGHTS : return color ? 'N' : 'n';
-        case Piece::BISHOPS : return color ? 'B' : 'b';
-        case Piece::ROOKS   : return color ? 'R' : 'r';
-        case Piece::QUEENS  : return color ? 'Q' : 'q';
-        case Piece::KINGS   : return color ? 'K' : 'k';
-
-        case Piece::NONE: return '-';
-    }
-
-    throw notation::invalid_token(std::format( //
-                "ERROR:: Could not convert core::Piece {} into char", (piece_t) piece));
-    // clang-format on
-}
-
-std::string core::notation::piece_toname(Piece piece) {
-    if (piece == Piece::PAWNS) return "pawn";
-    if (piece == Piece::KNIGHTS) return "knight";
-    if (piece == Piece::BISHOPS) return "bishop";
-    if (piece == Piece::ROOKS) return "rook";
-    if (piece == Piece::QUEENS) return "queen";
-    if (piece == Piece::KINGS) return "king";
-
-    if (piece == Piece::NONE) return "none";
-
-    throw notation::invalid_token(std::format(  //
-        "ERROR:: Could not map core::Piece {} into name", (piece_t)piece));
-}
-
-core::Piece core::notation::name_topiece(std::string_view name) {
-    if (name == "pawn") return Piece::PAWNS;
-    if (name == "knight") return Piece::KNIGHTS;
-    if (name == "bishop") return Piece::BISHOPS;
-    if (name == "rook") return Piece::ROOKS;
-    if (name == "queen") return Piece::QUEENS;
-    if (name == "king") return Piece::KINGS;
-
-    if (name == "none") return Piece::NONE;
-
-    throw notation::invalid_token(
-        std::format("ERROR:: Could not map name '{}' into core::Piece", name));
-}
-
-const std::string core::notation::draw_board_ascii(const Board& board) {
-    using namespace std::placeholders;
-
-    std::string str;
-
-    for (int rank : std::views::iota(0, 8) | std::views::reverse) {
-        auto files = std::views::iota(0, 8) | std::views::reverse;
-        auto indices =
-            files | std::views::transform(std::bind(square::at, rank, _1));
-
-        auto pieces = indices | std::views::transform([&](square index) {
-            return board.piece(index);
-        });
-
-        auto colors = indices | std::views::transform([&](square index) {
-            return board.color(index);
-        });
-
-        auto tiles_chars =
-            std::views::zip_transform(notation::piece_toc, pieces, colors);
-
-        for (auto tile : tiles_chars) {
-            str += ' ';
-            str += tile;
-            str += ' ';
-        }
-
-        str += '\n';
-    }
-
-    return str;
 }
 
 // Takes a string formated with Forsyth–Edwards Notation
@@ -354,7 +237,7 @@ core::Board::Positions core::notation::FEN::parse_placement_data(
             if (std::isdigit(d)) {
                 file -= d - '0';
             } else {
-                auto [piece, color] = cto_piece(d);
+                auto [piece, color] = notation::cto_piece(d);
 
                 square index = square::at(rank, file);
 
@@ -425,42 +308,4 @@ core::square core::notation::FEN::parse_en_passant_target_square(
     }
 
     return strto_square(str);
-}
-
-const core::notation::MoveLAN core::notation::MoveLAN::parse_string(
-    std::string_view lan) {
-    MoveLAN parsed{65, 65, Piece::NONE};
-
-    parsed.from = notation::strto_square(lan.substr(0, 2));
-    parsed.to = notation::strto_square(lan.substr(2, 2));
-
-    if (lan.length() == 5) {
-        auto [piece, _] = notation::cto_piece(lan[4]);
-        parsed.promotion = piece;
-    }
-
-    return parsed;
-}
-
-const core::notation::MoveLAN core::notation::MoveLAN::from_move(
-    Move move) noexcept(true) {
-    return MoveLAN{move.from, move.to, move.promotion};
-}
-
-bool core::notation::MoveLAN::matches_move(Move move) noexcept(true) {
-    if (this->from != move.from) return false;
-    if (this->to != move.to) return false;
-    if (this->promotion != move.promotion) return false;
-
-    return true;
-}
-
-const std::string core::notation::MoveLAN::to_string() const {
-    auto str = square_tostr(this->from) + square_tostr(this->to);
-
-    if (!this->promotion.isNone()) {
-        str += piece_toc(this->promotion, false);
-    }
-
-    return str;
 }
