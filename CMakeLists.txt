@@ -45,8 +45,8 @@ target_compile_definitions(maggen PRIVATE MAGIC_STANDALONE)
 enable_testing()
 
 add_executable(test_core
-    src/core/tests/tests.cpp
-    src/core/tests/dottest.cpp
+    src/test/core/tests.cpp
+    src/test/core/dottest.cpp
 
     ${CHESSY_CORE_FILES}
 )
@@ -59,7 +59,7 @@ target_link_libraries(
 add_custom_target(copy_tests_cases
     COMMENT "Updating cases..."
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            ${CMAKE_SOURCE_DIR}/src/core/tests/cases.test
+            ${CMAKE_SOURCE_DIR}/src/test/core/cases.test
             $<TARGET_FILE_DIR:test_core>/cases.test
 )
 
