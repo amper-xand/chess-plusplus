@@ -19,6 +19,7 @@ class GenerationContext {
 
     struct {
         bitboard absolute = 0, partial = 0;
+        bool     en_passant = false;
     } pinned;
 
     bitboard attacked_squares = 0;
@@ -52,7 +53,7 @@ void generate_moves_king(GenerationContext& context);
 void get_bitboard_squares_attacked(GenerationContext& context, bitboard& attacked);
 
 void get_bitboard_pieces_pinned(
-    GenerationContext& context, bitboard& absolute, bitboard& partial);
+    GenerationContext& context, bitboard& absolute, bitboard& partial, bool& en_passant);
 
 bool get_bitboard_check_blocks(GenerationContext& context, bitboard& check_blocks);
 

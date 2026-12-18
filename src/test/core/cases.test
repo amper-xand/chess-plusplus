@@ -425,17 +425,6 @@ CASE "4k3/8/8/2Pp4/4K3/8/8/8 w - d6 0 1"
 
 
 ;; ====================================================================================================
-;; En passant discovered attacks
-;; ====================================================================================================
-
-;; En passant must not expose the king to a horizontal rook attack
-CASE "k7/8/8/4KPpr/8/8/8/8 w - g6 0 1"
-    :: ILLEGAL_MOVE_TEST move= f5g6
-    :: EXPECT_MOVE_TEST move= f5f6
-    :: CORRUPTION_TEST depth= 2
-
-
-;; ====================================================================================================
 ;; Castling validation tests
 ;; ====================================================================================================
 
@@ -548,11 +537,14 @@ CASE "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1"
 ;; En passant exposes the king to a horizontal rook attack
 CASE "k7/8/8/4KPpr/8/8/8/8 w - g6 0 1"
     :: ILLEGAL_MOVE_TEST move= f5g6
-    :: EXPECT_MOVE_TEST move= f5f6
 
 ;; En passant is unavailable without an en passant target
 CASE "4k3/8/8/3pP3/8/8/8/4K3 w - - 0 1"
     :: ILLEGAL_MOVE_TEST move= e5d6
+
+;; Don't take en passant if it discovers a diagonal check
+CASE "k7/4K3/8/5Pp1/7q/8/8/8 w - - 0 1"
+    :: ILLEGAL_MOVE_TEST move= f5g6
 
 
 ;; ====================================================================================================

@@ -40,7 +40,7 @@ const core::Board::State core::Board::play(const Move move) {
 
     // capture en passant
     if (move.en_passant && !move.target.isNone()) {
-        square capture = active_color ? move.to.down() : move.to.up();
+        square capture = active_color.isWhite() ? move.to.down() : move.to.up();
 
         colors[!active_color] &= ~capture.bb();
         pieces[move.target] &= ~capture.bb();

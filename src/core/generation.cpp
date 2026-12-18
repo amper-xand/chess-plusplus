@@ -65,7 +65,7 @@ std::vector<Move> generation::generate_moves(const Board& board) {
         context, context.attacked_squares);
 
     generation::get_bitboard_pieces_pinned(
-        context, context.pinned.absolute, context.pinned.partial);
+        context, context.pinned.absolute, context.pinned.partial, context.pinned.en_passant);
 
     context.in_check =
         0 != context.board.allied(Piece::KINGS).mask(context.attacked_squares);
@@ -108,7 +108,8 @@ void generation::generate_moves_pawn(GenerationContext& context) {
     bitboard blockers = board.all();
 
     // set bit for en passant capture
-    capturable |= board.en_passant_target_square.bb();
+    if (!context.pinned.en_passant)
+        capturable |= board.en_passant_target_square.bb();
 
     // Advance the pawns then remove those who were blocked
     bitboard advances_single = pawns;
@@ -634,28 +635,49 @@ void generation::get_bitboard_squares_attacked(
  *
  * `absolute` contains pieces that cannot move at all.
  * `partial`  contains pieces that can move along the pin.
+ * `en_passant` flag that indicates whether capturing en passant causes a discover check.
  */
 void generation::get_bitboard_pieces_pinned(
-    GenerationContext& context, bitboard& absolute, bitboard& partial) {
+    GenerationContext& context, bitboard& absolute, bitboard& partial, bool& en_passant) {
+
     auto& board = context.board;
 
+    // en passant pinning:
+    // --- case 1: the captured pawn was covering a check
+    //      this is impossible in a normal game but it can happen after reading a FEN describing the situation.
+    //      this is only possible with a diagonal attacker
+    //      in this case there should only be an enemy pawn between the atacker and the king
+    //
+    // --- case 2: the captured pawn and the capturing pawn were blocking a check
+    //      this is only possible with an horizontal attacker
+    //      in this case there should be only a friendly pawn and an enemy pawn between the attacker and the king
+    
+    // some test position lack king
     if (!board.allied(Piece::KINGS)) return;
+
+    const square en_passant_pawn = 
+        board.en_passant_target_square == square::out_of_bounds
+        ? (square) square::out_of_bounds
+        : board.active_color.isWhite() 
+         // move in reverse because the pawn is the enemy's
+         ? board.en_passant_target_square.down()
+         : board.en_passant_target_square.up();
 
     bitboard pinned = 0;
 
-    bitboard king = board.allied(Piece::KINGS);
+    const bitboard king = board.allied(Piece::KINGS);
 
-    bitboard blockers = board.all();
+    const bitboard blockers = board.all();
 
     bitboard candidates;
     bitboard pinners;
 
-    square iking = std::countr_zero((bitboard_t)king);
+    const square iking = std::countr_zero((bitboard_t)king);
 
-    // get the pieces that are block the king
+    // get the pieces that are blocking the king
 
     candidates =
-        magic::bishops::get_avail_moves(blockers, iking).mask(board.allies());
+        magic::bishops::get_avail_moves(blockers, iking).mask(board.allies() | /*case 1:*/ en_passant_pawn.bb());
     candidates |=
         magic::rooks::get_avail_moves(blockers, iking).mask(board.allies());
 
@@ -708,6 +730,36 @@ void generation::get_bitboard_pieces_pinned(
         pinned |= candidates
                       .mask(curr_mask)  //
                       .mask(-(!!pinners.mask(curr_mask)));
+    }
+
+    if /*case 2:*/ (iking.row() == en_passant_pawn.row()) {
+        bitboard attacker = board.enemies().mask(board.rooks | board.queens);
+        attacker &= sliders.horizontal;
+        if (iking > en_passant_pawn) /*pawn to the right*/ {
+            attacker &= side.before;
+            attacker = attacker.MSB();
+        } else if (iking < en_passant_pawn) /*pawn to the left*/ {
+            attacker &= side.after;
+            attacker = attacker.LSB();
+        }
+
+        if (attacker != 0) {
+            bitboard attack_ray = bitboard::masks::interval(king, attacker);
+
+            if (
+                (attack_ray & en_passant_pawn.bb()) != 0
+             && (std::popcount((bitboard_t) blockers.mask(attack_ray).exclude(king | attacker | en_passant_pawn.bb())) == 1)
+               ) {
+                pinned |= en_passant_pawn.bb(); // set it this way to have consistency with the approach taken for the case 1.
+            }
+        }
+    }
+
+    if (
+        (en_passant_pawn != square::out_of_bounds)
+     && (en_passant_pawn.bb() & pinned)
+       ) {
+        en_passant = true;
     }
 
     bitboard partial_pin = 0;
