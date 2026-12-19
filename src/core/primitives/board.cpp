@@ -67,15 +67,17 @@ const core::Board::State core::Board::play(const Move move) {
             active_color ? bitboard::masks::rank(0) : bitboard::masks::rank(7);
 
         if (move.from > move.to) {
+            // kingside: move rook from H to F
             rook_movement &=
-                bitboard::masks::file(0) | bitboard::masks::file(3);
-
-            set_castling_left(false);
-        } else {
-            rook_movement &=
-                bitboard::masks::file(7) | bitboard::masks::file(5);
+                bitboard::masks::file(0) | bitboard::masks::file(2);
 
             set_castling_right(false);
+        } else {
+            // queenside: move rook from A to D
+            rook_movement &=
+                bitboard::masks::file(7) | bitboard::masks::file(4);
+
+            set_castling_left(false);
         }
 
         rooks ^= rook_movement;
@@ -169,11 +171,13 @@ void core::Board::unplay(const Move move, const State prev) {
             active_color ? bitboard::masks::rank(0) : bitboard::masks::rank(7);
 
         if (move.from > move.to) {
+            // kingside: move rook from F back to H
             rook_movement &=
-                bitboard::masks::file(0) | bitboard::masks::file(3);
+                bitboard::masks::file(0) | bitboard::masks::file(2);
         } else {
+            // queenside: move rook from D back to A
             rook_movement &=
-                bitboard::masks::file(7) | bitboard::masks::file(5);
+                bitboard::masks::file(7) | bitboard::masks::file(4);
         }
 
         rooks ^= rook_movement;

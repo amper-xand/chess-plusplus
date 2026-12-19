@@ -105,6 +105,12 @@ struct State {
     // It starts at 1 and is incremented after Black's move.
     uint16_t fullmove_number = 1;
 
+    inline bool can_active_castle() const {
+        return active_color
+            ? (castling_availability.white_left | castling_availability.white_right)
+            : (castling_availability.black_left | castling_availability.black_right);
+    }
+
     inline bool get_castling_left() const {
         return active_color ? castling_availability.white_left
                             : castling_availability.black_left;

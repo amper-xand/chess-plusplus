@@ -461,13 +461,13 @@ constexpr auto king_moves = intialize_king_table();
 void generation::generate_moves_king(GenerationContext& context) {
     auto& board = context.board;
 
-    bitboard king = board.allied(Piece::KINGS);
+    const bitboard king = board.allied(Piece::KINGS);
 
     // some test positions don't have a king
     if (!king) return;
 
-    bitboard capturable = board.enemies();
-    bitboard blockers = board.allies();
+    const bitboard capturable = board.enemies();
+    const bitboard blockers = board.allies();
 
     square index = std::countr_zero((bitboard_t)king);
 
@@ -483,18 +483,15 @@ void generation::generate_moves_king(GenerationContext& context) {
     home_rank = board.active_color ? bitboard::masks::rank(0)
                                    : bitboard::masks::rank(7);
 
-    // only allow castling if the king is on its original square
-    if (index != (board.active_color ? square::at(0, 4)
-                                    : square::at(7, 4))) {
+    if (!board.can_active_castle())
         return;
-    }
 
     // check blockers for queenside castling
     bitboard left_blockers;
     left_blockers =
-        bitboard::masks::file(1) |
-        bitboard::masks::file(2) |
-        bitboard::masks::file(3);
+        bitboard::masks::file(4) |
+        bitboard::masks::file(5) |
+        bitboard::masks::file(6);
 
     left_blockers &= home_rank;
     left_blockers &= board.all();
@@ -502,15 +499,15 @@ void generation::generate_moves_king(GenerationContext& context) {
     // check attacked squares for queenside castling
     bitboard left_attacked;
     left_attacked =
-        bitboard::masks::file(2) |
-        bitboard::masks::file(3);
+        bitboard::masks::file(4) |
+        bitboard::masks::file(5);
 
     left_attacked &= home_rank;
     left_attacked &= context.attacked_squares;
 
     // check the queenside rook
     bitboard left_rook = board.allied(Piece::ROOKS);
-    left_rook &= bitboard::masks::file(0);
+    left_rook &= bitboard::masks::file(7);
     left_rook &= home_rank;
 
     if (board.get_castling_left() &&
@@ -521,7 +518,7 @@ void generation::generate_moves_king(GenerationContext& context) {
 
         m.moved = Piece::KINGS;
         m.from = index;
-        m.to = index - 2;
+        m.to = index + 2;
 
         m.castle = true;
     }
@@ -529,19 +526,23 @@ void generation::generate_moves_king(GenerationContext& context) {
     // check blockers for kingside castling
     bitboard right_blockers;
     right_blockers =
-        bitboard::masks::file(5) |
-        bitboard::masks::file(6);
+        bitboard::masks::file(1) |
+        bitboard::masks::file(2);
 
     right_blockers &= home_rank;
     right_blockers &= board.all();
 
     // check attacked squares for kingside castling
-    bitboard right_attacked = right_blockers;
+    bitboard right_attacked =
+        bitboard::masks::file(1) |
+        bitboard::masks::file(2);
+
+    right_attacked &= home_rank;
     right_attacked &= context.attacked_squares;
 
     // check the kingside rook
     bitboard right_rook = board.allied(Piece::ROOKS);
-    right_rook &= bitboard::masks::file(7);
+    right_rook &= bitboard::masks::file(0);
     right_rook &= home_rank;
 
     if (board.get_castling_right() &&
@@ -552,7 +553,7 @@ void generation::generate_moves_king(GenerationContext& context) {
 
         m.moved = Piece::KINGS;
         m.from = index;
-        m.to = index + 2;
+        m.to = index - 2;
 
         m.castle = true;
     }
@@ -625,8 +626,6 @@ void generation::get_bitboard_squares_attacked(
     if (board.enemy(Piece::KINGS) != 0)
         attacked_squares |=
             king_moves[std::countr_zero((bitboard_t)board.enemy(Piece::KINGS))];
-
-    // return attacked_squares;
 }
 
 /*
@@ -816,7 +815,7 @@ bool generation::get_bitboard_check_blocks(
         board.enemies().mask(board.bishops | board.queens);
 
     check_pattern.straight =
-        magic::bishops::get_avail_moves(board.all(), iking);
+        magic::rooks::get_avail_moves(board.all(), iking);
     checking_piece.straight = board.enemies().mask(board.rooks | board.queens);
 
     check_pattern.pawn =
